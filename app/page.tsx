@@ -6,11 +6,13 @@ import { Benefits } from "@/components/landing/benefits";
 import { Tagline } from "@/components/landing/tagline";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { CoursesSection, CoursesSkeleton } from "@/components/landing/courses-section";
+import { Faq } from "@/components/landing/faq";
+import { FinalCta } from "@/components/landing/final-cta";
+import { SiteFooter } from "@/components/site-footer";
 
 export default function Home() {
   return (
     <>
-      {/* Shows the signed out bar instantly, then swaps in the real one once the session is read. */}
       <Suspense fallback={<NavBar signedIn={false} />}>
         <SiteNav />
       </Suspense>
@@ -22,7 +24,10 @@ export default function Home() {
         <Suspense fallback={<CoursesSkeleton />}>
           <CoursesSection />
         </Suspense>
+        <Faq />
+        <FinalCta />
       </main>
+      <SiteFooter />
     </>
   );
 }
