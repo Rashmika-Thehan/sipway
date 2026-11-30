@@ -1,26 +1,33 @@
-import Link from "next/link";
-import { Logo } from "@/components/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Suspense } from "react";
+import { SiteNav } from "@/components/landing/site-nav";
+import { NavBar } from "@/components/landing/nav-bar";
+import { Hero } from "@/components/landing/hero";
+import { Benefits } from "@/components/landing/benefits";
+import { Tagline } from "@/components/landing/tagline";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { CoursesSection, CoursesSkeleton } from "@/components/landing/courses-section";
+import { Faq } from "@/components/landing/faq";
+import { FinalCta } from "@/components/landing/final-cta";
+import { SiteFooter } from "@/components/site-footer";
 
-// Placeholder home page. The real landing page is built in its own branch.
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col gap-8 p-6">
-      <header className="flex items-center justify-between">
-        <Logo className="h-8 w-auto" />
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Link href="/login" className={cn(buttonVariants({ variant: "outline" }))}>
-            Sign in
-          </Link>
-        </div>
-      </header>
-      <section className="space-y-2">
-        <h1 className="heading-3">Sipway</h1>
-        <p className="body-3 text-muted-foreground">Landing page coming soon.</p>
-      </section>
-    </main>
+    <>
+      <Suspense fallback={<NavBar signedIn={false} />}>
+        <SiteNav />
+      </Suspense>
+      <main id="main" tabIndex={-1} className="outline-none">
+        <Hero />
+        <Benefits />
+        <Tagline />
+        <HowItWorks />
+        <Suspense fallback={<CoursesSkeleton />}>
+          <CoursesSection />
+        </Suspense>
+        <Faq />
+        <FinalCta />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

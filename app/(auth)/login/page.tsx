@@ -5,6 +5,7 @@ import { GoogleButton } from "@/components/auth/google-button";
 import { OrDivider } from "@/components/auth/or-divider";
 import { LoginForm } from "@/components/auth/login-form";
 
+export const instant = false;
 export const metadata: Metadata = { title: "Sign in | Sipway" };
 
 const ERRORS: Record<string, string> = {
