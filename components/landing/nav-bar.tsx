@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
+import { usePathname } from "next/navigation";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const CURVE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
@@ -13,7 +14,7 @@ const FOCUS =
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const LINKS = [
-    { label: "Courses", href: "/#courses" },
+    { label: "Courses", href: "/courses" },
     { label: "How it works", href: "/#how-it-works" },
     { label: "FAQ", href: "/#faq" },
 ];
@@ -22,6 +23,9 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
     const [open, setOpen] = useState(false);
     const reduce = useReducedMotion();
     const rise = reduce ? 0 : 24;
+    const pathname = usePathname();
+    const isCurrent = (href: string) => href === "/courses" && pathname.startsWith("/courses");
+
     const account = signedIn
         ? { label: "My courses", href: "/my-courses" }
         : { label: "Sign in", href: "/login" };
@@ -67,10 +71,12 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
                             <li key={link.href}>
                                 <Link
                                     href={link.href}
+                                    aria-current={isCurrent(link.href) ? "page" : undefined}
                                     className={cn(
                                         "title-4 block rounded-lg px-3 py-2 text-muted-foreground transition-colors duration-300",
                                         CURVE,
                                         "hover:bg-muted hover:text-foreground",
+                                        isCurrent(link.href) && "bg-muted text-foreground",
                                         FOCUS,
                                     )}
                                 >
@@ -150,6 +156,7 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
                                 >
                                     <Link
                                         href={link.href}
+                                        aria-current={isCurrent(link.href) ? "page" : undefined}
                                         onClick={() => setOpen(false)}
                                         className={cn("heading-4 block rounded-lg py-2", FOCUS)}
                                     >

@@ -6,7 +6,7 @@ const LINK =
     "body-6 rounded-lg text-muted-foreground transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const EXPLORE = [
-    { label: "Courses", href: "/#courses" },
+    { label: "Courses", href: "/courses" },
     { label: "How it works", href: "/#how-it-works" },
     { label: "FAQ", href: "/#faq" },
     { label: "Sign in", href: "/login" },

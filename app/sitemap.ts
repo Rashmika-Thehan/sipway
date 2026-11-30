@@ -1,7 +1,17 @@
 import type { MetadataRoute } from "next";
+import { createPublicClient } from "@/lib/supabase/public";
 import { siteConfig } from "@/lib/site-config";
 
-// Course pages are added here when the course page exists.
-export default function sitemap(): MetadataRoute.Sitemap {
-    return ["", "/terms", "/privacy", "/refunds"].map((path) => ({ url: `${siteConfig.url}${path}` }));
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    const supabase = createPublicClient();
+    const { data } = await supabase.from("courses").select("slug").eq("status", "published");
+
+    const pages = ["", "/courses", "/terms", "/privacy", "/refunds"].map((path) => ({
+        url: `${siteConfig.url}${path}`,
+    }));
+    const courses = (data ?? []).map((course) => ({
+        url: `${siteConfig.url}/courses/${course.slug}`,
+    }));
+
+    return [...pages, ...courses];
 }
