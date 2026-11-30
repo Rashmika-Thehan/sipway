@@ -7,16 +7,17 @@ import { cn } from "@/lib/utils";
 
 export function ThemeToggle({ className }: { className?: string }) {
     const { resolvedTheme, setTheme } = useTheme();
-    const isDark = resolvedTheme === "dark";
+
     return (
         <Button
             variant="outline"
             size="icon"
             aria-label="Switch theme"
             className={cn(className)}
-            onClick={() => setTheme(isDark ? "light" : "dark")}
+            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
         >
-            {isDark ? <Sun size={20} /> : <Moon size={20} />}
+            <Moon className="size-5 dark:hidden" />
+            <Sun className="hidden size-5 dark:block" />
         </Button>
     );
 }

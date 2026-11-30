@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "@/app/auth/actions";
 
+export const instant = false;
 export const metadata: Metadata = { title: "My courses | Sipway" };
 
 export default async function MyCoursesPage() {
