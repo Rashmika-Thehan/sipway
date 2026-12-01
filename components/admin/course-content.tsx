@@ -18,6 +18,7 @@ export type AdminLesson = {
     duration_seconds: number | null;
     is_free_preview: boolean;
     is_published: boolean;
+    file_key: string | null;
 };
 
 export type AdminSection = { id: string; title: string; lessons: AdminLesson[] };
@@ -74,6 +75,9 @@ export function CourseContent({ courseId, sections }: { courseId: string; sectio
                                     </Link>
                                     {!lesson.is_published ? (
                                         <span className="caption-3 rounded-lg bg-muted px-2 py-0.5 text-muted-foreground">Draft</span>
+                                    ) : null}
+                                    {!lesson.file_key ? (
+                                        <span className="caption-3 rounded-lg bg-muted px-2 py-0.5 text-muted-foreground">No file</span>
                                     ) : null}
                                     {lesson.is_free_preview ? (
                                         <span className="caption-3 rounded-lg bg-muted px-2 py-0.5">Preview</span>

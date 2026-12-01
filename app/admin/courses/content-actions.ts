@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/admin";
 import { logAudit } from "@/lib/audit";
+import { storage } from "@/lib/storage";
 
 export type ActionState = { error?: string; message?: string } | null;
 
@@ -140,9 +141,11 @@ export async function deleteSection(_prev: ActionState, formData: FormData): Pro
         return { error: "This course has students. Unpublish its lessons instead of deleting them." };
     }
 
+    const { data: files } = await admin.supabase.from("lessons").select("file_key").eq("section_id", sectionId);
     const { error } = await admin.supabase.from("sections").delete().eq("id", sectionId).eq("course_id", courseId);
     if (error) return { error: "The section could not be deleted. Please try again." };
 
+    await storage.remove((files ?? []).map((file: { file_key: string | null }) => file.file_key).filter(Boolean) as string[]);
     await logAudit(admin.userId, "section.delete", sectionId, { courseId, lessons: count ?? 0 });
     refresh(courseId);
     return null;
@@ -186,6 +189,10 @@ export async function createLesson(_prev: ActionState, formData: FormData): Prom
     const parsed = parseLesson(formData);
     if ("error" in parsed) return { error: parsed.error };
 
+    if (parsed.values.is_published) {
+        return { error: "Save the lesson and upload its file first, then publish it." };
+    }
+
     const { data: section } = await admin.supabase
         .from("sections")
         .select("id")
@@ -219,6 +226,20 @@ export async function updateLesson(_prev: ActionState, formData: FormData): Prom
     const lessonId = text(formData, "lessonId");
     const parsed = parseLesson(formData);
     if ("error" in parsed) return { error: parsed.error };
+
+    const { data: existing } = await admin.supabase
+        .from("lessons")
+        .select("type, file_key")
+        .eq("id", lessonId)
+        .eq("course_id", courseId)
+        .maybeSingle();
+    if (!existing) return { error: "That lesson could not be found." };
+    if (existing.file_key && existing.type !== parsed.values.type) {
+        return { error: "Remove the current file before changing the lesson type." };
+    }
+    if (parsed.values.is_published && !existing.file_key) {
+        return { error: "Upload the file before publishing this lesson." };
+    }
 
     const { error } = await admin.supabase
         .from("lessons")
@@ -262,8 +283,18 @@ export async function deleteLesson(_prev: ActionState, formData: FormData): Prom
         return { error: "This course has students. Unpublish the lesson instead of deleting it." };
     }
 
+    const { data: existing } = await admin.supabase
+        .from("lessons")
+        .select("file_key")
+        .eq("id", lessonId)
+        .eq("course_id", courseId)
+        .maybeSingle();
+
+
     const { error } = await admin.supabase.from("lessons").delete().eq("id", lessonId).eq("course_id", courseId);
     if (error) return { error: "The lesson could not be deleted. Please try again." };
+
+    if (existing?.file_key) await storage.remove([existing.file_key]);
 
     await logAudit(admin.userId, "lesson.delete", lessonId, { courseId });
     refresh(courseId);

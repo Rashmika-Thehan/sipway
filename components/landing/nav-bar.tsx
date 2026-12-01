@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
-import { usePathname } from "next/navigation";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const CURVE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
@@ -19,13 +19,80 @@ const LINKS = [
     { label: "FAQ", href: "/#faq" },
 ];
 
+function isCurrent(pathname: string | null, href: string) {
+    return pathname !== null && href === "/courses" && pathname.startsWith("/courses");
+}
+
+function DesktopLinksView({ pathname }: { pathname: string | null }) {
+    return (
+        <ul className="hidden items-center gap-1 md:flex">
+            {LINKS.map((link) => {
+                const current = isCurrent(pathname, link.href);
+                return (
+                    <li key={link.href}>
+                        <Link
+                            href={link.href}
+                            aria-current={current ? "page" : undefined}
+                            className={cn(
+                                "title-4 block rounded-lg px-3 py-2 text-muted-foreground transition-colors duration-300",
+                                CURVE,
+                                "hover:bg-muted hover:text-foreground",
+                                current && "bg-muted text-foreground",
+                                FOCUS,
+                            )}
+                        >
+                            {link.label}
+                        </Link>
+                    </li>
+                );
+            })}
+        </ul>
+    );
+}
+
+// Reads the URL. Kept in its own component so the rest of the bar can be prerendered.
+function DesktopLinks() {
+    const pathname = usePathname();
+    return <DesktopLinksView pathname={pathname} />;
+}
+
+function MobileLinks({
+    onNavigate,
+    step,
+    rise,
+}: {
+    onNavigate: () => void;
+    step: (index: number) => number;
+    rise: number;
+}) {
+    const pathname = usePathname();
+    return (
+        <ul className="flex flex-col gap-2">
+            {LINKS.map((link, index) => (
+                <motion.li
+                    key={link.href}
+                    initial={{ opacity: 0, y: rise }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, ease: EASE, delay: step(index) }}
+                >
+                    <Link
+                        href={link.href}
+                        onClick={onNavigate}
+                        aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+                        className={cn("heading-4 block rounded-lg py-2", FOCUS)}
+                    >
+                        {link.label}
+                    </Link>
+                </motion.li>
+            ))}
+        </ul>
+    );
+}
+
 export function NavBar({ signedIn }: { signedIn: boolean }) {
     const [open, setOpen] = useState(false);
     const reduce = useReducedMotion();
     const rise = reduce ? 0 : 24;
-    const pathname = usePathname();
-    const isCurrent = (href: string) => href === "/courses" && pathname.startsWith("/courses");
-
     const account = signedIn
         ? { label: "My courses", href: "/my-courses" }
         : { label: "Sign in", href: "/login" };
@@ -66,25 +133,9 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
                         <Logo className="h-8 w-auto" />
                     </Link>
 
-                    <ul className="hidden items-center gap-1 md:flex">
-                        {LINKS.map((link) => (
-                            <li key={link.href}>
-                                <Link
-                                    href={link.href}
-                                    aria-current={isCurrent(link.href) ? "page" : undefined}
-                                    className={cn(
-                                        "title-4 block rounded-lg px-3 py-2 text-muted-foreground transition-colors duration-300",
-                                        CURVE,
-                                        "hover:bg-muted hover:text-foreground",
-                                        isCurrent(link.href) && "bg-muted text-foreground",
-                                        FOCUS,
-                                    )}
-                                >
-                                    {link.label}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                    <Suspense fallback={<DesktopLinksView pathname={null} />}>
+                        <DesktopLinks />
+                    </Suspense>
 
                     <div className="hidden items-center gap-2 md:flex">
                         <ThemeToggle className="rounded-lg" />
@@ -146,25 +197,7 @@ export function NavBar({ signedIn }: { signedIn: boolean }) {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.3, ease: EASE }}
                     >
-                        <ul className="flex flex-col gap-2">
-                            {LINKS.map((link, index) => (
-                                <motion.li
-                                    key={link.href}
-                                    initial={{ opacity: 0, y: rise }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.5, ease: EASE, delay: step(index) }}
-                                >
-                                    <Link
-                                        href={link.href}
-                                        aria-current={isCurrent(link.href) ? "page" : undefined}
-                                        onClick={() => setOpen(false)}
-                                        className={cn("heading-4 block rounded-lg py-2", FOCUS)}
-                                    >
-                                        {link.label}
-                                    </Link>
-                                </motion.li>
-                            ))}
-                        </ul>
+                        <MobileLinks onNavigate={() => setOpen(false)} step={step} rise={rise} />
 
                         <motion.div
                             className="flex items-center gap-2"

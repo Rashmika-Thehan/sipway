@@ -24,7 +24,7 @@ export default async function EditCoursePage({ params }: { params: Promise<{ id:
         supabase.from("sections").select("id, title").eq("course_id", id).order("position").order("created_at"),
         supabase
             .from("lessons")
-            .select("id, section_id, title, type, duration_seconds, is_free_preview, is_published")
+            .select("id, section_id, title, type, duration_seconds, is_free_preview, is_published, file_key")
             .eq("course_id", id)
             .order("position")
             .order("created_at"),
