@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { requireAdmin } from "@/lib/admin";
 import { signOut } from "@/app/auth/actions";
+import { io } from "next/cache";
 
 export function AdminSkeleton() {
     return (
@@ -16,6 +17,7 @@ export function AdminSkeleton() {
 }
 
 export async function AdminFrame({ children }: { children: React.ReactNode }) {
+    await io();
     const admin = await requireAdmin();
 
     return (

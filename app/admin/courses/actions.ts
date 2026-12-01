@@ -108,7 +108,13 @@ export async function setCourseStatus(_prev: CourseFormState, formData: FormData
 
     if (next === "published") {
         if (course.price_cents <= 0) return { error: "Set a price above zero before publishing." };
-        // Step 2 adds: a course needs at least one published lesson before it can go live.
+
+        const { count } = await admin.supabase
+            .from("lessons")
+            .select("id", { count: "exact", head: true })
+            .eq("course_id", courseId)
+            .eq("is_published", true);
+        if ((count ?? 0) < 1) return { error: "Publish at least one lesson before publishing the course." };
     }
 
     const { error } = await admin.supabase.from("courses").update({ status: next }).eq("id", courseId);
